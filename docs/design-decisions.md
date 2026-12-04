@@ -1,7 +1,5 @@
-# Person 1: Database Design, Distribution & Architecture Decisions
+# 1: Database Design, Distribution & Architecture Decisions
 
-**Course:** Distributed Database Systems — Fall 2026  
-**Role:** Person 1 (Requirements, ERD, Schema, Data Distribution & Design Rationale)  
 **Database:** CockroachDB v23.1  
 **Application:** Simple Banking Transfer System  
 
