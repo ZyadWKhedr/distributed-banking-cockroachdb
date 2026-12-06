@@ -1,0 +1,92 @@
+name: banking-crdb
+
+# 3-node CockroachDB v23.1 cluster + HAProxy + one-shot init job.
+# Nodes use the in-memory store (type=mem): disk fsync in Docker Desktop on some Windows
+# machines is too slow for Raft heartbeats. Min store size is 640MiB. Data is lost on `down`.
+# Start with scripts/start-cluster (staggered start) instead of a bare `docker compose up -d`.
+# Connect the app (Person 3) to HAProxy:
+#   from your machine : postgresql://root@localhost:26257/banking_db?sslmode=disable
+#   from a container  : postgresql://root@haproxy:26257/banking_db?sslmode=disable
+
+x-crdb: &crdb
+  image: cockroachdb/cockroach:v23.1.30
+  networks: [crdb-net]
+  restart: unless-stopped
+
+services:
+  roach1:
+    <<: *crdb
+    container_name: roach1
+    hostname: roach1
+    command: >
+      start --insecure
+      --store=type=mem,size=700MiB
+      --listen-addr=roach1:26257 --advertise-addr=roach1:26257
+      --http-addr=roach1:8080
+      --join=roach1:26257,roach2:26257,roach3:26257
+      --cache=256MiB --max-sql-memory=256MiB
+    ports:
+      - "26258:26257"   # direct SQL (debugging only)
+      - "8081:8080"     # DB Console
+
+  roach2:
+    <<: *crdb
+    container_name: roach2
+    hostname: roach2
+    command: >
+      start --insecure
+      --store=type=mem,size=700MiB
+      --listen-addr=roach2:26257 --advertise-addr=roach2:26257
+      --http-addr=roach2:8080
+      --join=roach1:26257,roach2:26257,roach3:26257
+      --cache=256MiB --max-sql-memory=256MiB
+    ports:
+      - "26259:26257"
+      - "8082:8080"
+
+  roach3:
+    <<: *crdb
+    container_name: roach3
+    hostname: roach3
+    command: >
+      start --insecure
+      --store=type=mem,size=700MiB
+      --listen-addr=roach3:26257 --advertise-addr=roach3:26257
+      --http-addr=roach3:8080
+      --join=roach1:26257,roach2:26257,roach3:26257
+      --cache=256MiB --max-sql-memory=256MiB
+    ports:
+      - "26260:26257"
+      - "8083:8080"
+
+  # Runs once: cockroach init, applies Person 1's schema, sets 3 replicas.
+  init:
+    image: cockroachdb/cockroach:v23.1.30
+    container_name: crdb-init
+    networks: [crdb-net]
+    depends_on: [roach1, roach2, roach3]
+    restart: "no"
+    volumes:
+      - ./scripts/init-cluster.sh:/init-cluster.sh:ro
+      - ./schema:/schema:ro
+    entrypoint: ["/bin/bash", "/init-cluster.sh"]
+
+  haproxy:
+    image: haproxy:2.8
+    container_name: haproxy
+    hostname: haproxy
+    networks: [crdb-net]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    ports:
+      - "26257:26257"   # SQL entry point for the app
+      - "8404:8404"     # HAProxy stats page
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+
+networks:
+  crdb-net:
+    driver: bridge
+
