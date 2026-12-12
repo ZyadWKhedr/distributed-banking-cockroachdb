@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    image: banking-api:latest
+    container_name: banking-api
+    networks: [crdb-net]
+    depends_on:
+      haproxy:
+        condition: service_started
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://root@haproxy:26257/banking_db?sslmode=disable
+      POOL_MIN_SIZE: "2"
+      POOL_MAX_SIZE: "20"
+      TX_MAX_ATTEMPTS: "8"
+    ports:
+      - "8000:8000"
