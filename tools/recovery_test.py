@@ -8,6 +8,7 @@ like a careful client. At the end the script checks the invariants that must sur
 failure: money is conserved, no negative balance, no duplicate transfers, ledger balanced.
 """
 import argparse
+import os
 import random
 import sys
 import threading
@@ -17,6 +18,8 @@ from collections import Counter
 from decimal import Decimal
 
 import httpx
+
+AUTH_HEADERS = {"X-API-Key": os.environ["BANK_API_KEY"]} if os.environ.get("BANK_API_KEY") else {}
 
 RETRYABLE = {502, 503, 504}
 
@@ -29,7 +32,7 @@ def main() -> int:
     ap.add_argument("--accounts", type=int, default=20)
     args = ap.parse_args()
 
-    setup = httpx.Client(base_url=args.api, timeout=20)
+    setup = httpx.Client(base_url=args.api, headers=AUTH_HEADERS, timeout=20)
     ids = [
         setup.post("/accounts", json={"owner_name": f"recovery-{i}", "opening_balance": "1000.00"}).json()["account_id"]
         for i in range(args.accounts)
@@ -45,7 +48,7 @@ def main() -> int:
     t0 = time.time()
 
     def worker() -> None:
-        client = httpx.Client(base_url=args.api, timeout=15)
+        client = httpx.Client(base_url=args.api, headers=AUTH_HEADERS, timeout=15)
         while time.time() < stop_at:
             src, dst = random.sample(ids, 2)
             key = str(uuid.uuid4())
@@ -94,6 +97,11 @@ def main() -> int:
         print(f"  {name:36s} {count}")
     stalled = [s for s in range(int(args.seconds)) if timeline[s] == 0]
     print(f"seconds with zero successful transfers: {len(stalled)} of {args.seconds}")
+    longest = run = 0
+    for second in range(int(args.seconds)):
+        run = run + 1 if timeline[second] == 0 else 0
+        longest = max(longest, run)
+    print(f"longest pause: {longest} s")
 
     conserved = Decimal(before["total_balance"]) == Decimal(after["total_balance"])
     balanced = Decimal(after["total_debits"]) == Decimal(after["total_credits"])

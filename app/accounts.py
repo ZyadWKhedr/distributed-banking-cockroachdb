@@ -3,7 +3,7 @@ from uuid import UUID
 
 from psycopg import Connection
 
-from .errors import AccountMissing
+from .errors import AccountMissing, StateChangeRefused
 from .schemas import AccountOpening, AccountView, BookTotals, LedgerLine, TransferSummary
 
 ACCOUNT_FIELDS = "account_id, owner_name, currency, balance, status, created_at, updated_at"
@@ -20,7 +20,15 @@ def open_account(live_link: Connection[Any], opening: AccountOpening) -> Account
         f"RETURNING {ACCOUNT_FIELDS}",
         (opening.owner_name, opening.currency, opening.opening_balance),
     ).fetchone()
-    return AccountView.model_validate(fresh_row)
+    account = AccountView.model_validate(fresh_row)
+    if opening.opening_balance > 0:
+        # Same transaction as the INSERT above, so the ledger explains every balance from day one.
+        live_link.execute(
+            "INSERT INTO ledger_entries (transfer_id, account_id, entry_type, amount, balance_after) "
+            "VALUES (NULL, %s, 'OPENING', %s, %s)",
+            (account.account_id, opening.opening_balance, opening.opening_balance),
+        )
+    return account
 
 
 def read_account(live_link: Connection[Any], account_id: UUID) -> AccountView:
@@ -57,13 +65,23 @@ def browse_accounts(
 
 
 def set_account_state(live_link: Connection[Any], account_id: UUID, new_state: str) -> AccountView:
+    current = live_link.execute(
+        "SELECT status, balance FROM accounts WHERE account_id = %s FOR UPDATE",
+        (account_id,),
+    ).fetchone()
+    if current is None:
+        raise AccountMissing(f"Account {account_id} does not exist")
+    if current["status"] == "CLOSED" and new_state != "CLOSED":
+        raise StateChangeRefused(f"Account {account_id} is CLOSED and cannot be reopened")
+    if new_state == "CLOSED" and current["balance"] != 0:
+        raise StateChangeRefused(
+            f"Account {account_id} still holds {current['balance']}; move the money out before closing"
+        )
     touched_row = live_link.execute(
         f"UPDATE accounts SET status = %s, updated_at = now() WHERE account_id = %s "
         f"RETURNING {ACCOUNT_FIELDS}",
         (new_state, account_id),
     ).fetchone()
-    if touched_row is None:
-        raise AccountMissing(f"Account {account_id} does not exist")
     return AccountView.model_validate(touched_row)
 
 
@@ -111,7 +129,8 @@ def book_totals(live_link: Connection[Any]) -> BookTotals:
     ledger_side = live_link.execute(
         "SELECT "
         "COALESCE(sum(amount) FILTER (WHERE entry_type = 'DEBIT'), 0) AS total_debits, "
-        "COALESCE(sum(amount) FILTER (WHERE entry_type = 'CREDIT'), 0) AS total_credits "
+        "COALESCE(sum(amount) FILTER (WHERE entry_type = 'CREDIT'), 0) AS total_credits, "
+        "COALESCE(sum(amount) FILTER (WHERE entry_type = 'OPENING'), 0) AS total_opening "
         "FROM ledger_entries"
     ).fetchone()
     assert account_side is not None and transfer_side is not None and ledger_side is not None

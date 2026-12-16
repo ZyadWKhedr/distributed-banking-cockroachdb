@@ -1,0 +1,103 @@
+name: Person 6 distribution verification
+on:
+  push:
+    branches: [main, person6-submission, person6-final-full-project]
+    paths:
+      - 'app/**'
+      - 'schema/**'
+      - 'docker-compose*.yml'
+      - 'tests/**'
+      - 'loadtest/**'
+      - 'person6/browser_smoke.py'
+      - 'person6/Banking_Transfer_Interactive_Report.html'
+      - 'person6/verify_failover.py'
+      - 'person6/distribution_lab.py'
+      - 'person6/test_distribution_lab.py'
+      - '.github/workflows/person6-distribution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install database driver
+        run: python -m pip install -r requirements-dev.txt
+      - name: Compile and run helper tests
+        run: |
+          python -m compileall -q person6
+          python -m unittest discover -s person6 -p 'test_distribution_lab.py' -v
+      - name: Start actual three-node cluster
+        run: |
+          bash scripts/start-cluster.sh
+          docker logs crdb-init
+          test "$(docker inspect --format '{{.State.ExitCode}}' crdb-init)" = 0
+          docker exec roach1 /cockroach/cockroach node status --insecure --host=roach1:26257
+      - name: Inspect actual banking tables and benchmark two layouts
+        run: |
+          mkdir -p person6/ci-evidence
+          python person6/distribution_lab.py --benchmark --cleanup --wait 120 --rows 2000 --workers 8 --seed 2026 --evidence person6/ci-evidence/layout-2026.json
+          python person6/distribution_lab.py --benchmark --cleanup --wait 120 --rows 2000 --workers 8 --seed 2027 --evidence person6/ci-evidence/layout-2027.json
+      - name: Verify merged banking application on CockroachDB
+        run: |
+          set -o pipefail
+          python -m pytest -q -rs | tee person6/ci-evidence/pytest-merged.txt
+          if grep -Eq '[0-9]+ skipped' person6/ci-evidence/pytest-merged.txt; then exit 1; fi
+      - name: Start REST API and verify concurrent requests
+        run: |
+          set -o pipefail
+          docker compose -f docker-compose.yml -f docker-compose.api.yml up -d --build api
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8000/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:8000/health
+          python loadtest/concurrency_tests.py | tee person6/ci-evidence/concurrency-merged.txt
+      - name: Verify interactive report and live dashboard in Chromium
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          TEST_LIVE_DASHBOARD=1 python person6/browser_smoke.py
+      - name: Measure load and verify utilization of all three nodes
+        run: |
+          set -o pipefail
+          python loadtest/load_test.py --workers 8 --duration 30 --accounts 200 | tee person6/ci-evidence/load-current.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = max(Path("loadtest/results").glob("load-*.json"), key=lambda p: p.stat().st_mtime)
+          runs = json.loads(source.read_text())
+          Path("person6/ci-evidence/load-current.json").write_text(json.dumps(runs, indent=2))
+          for r in runs:
+              nodes = r["node_utilisation"]["crdb_nodes"]
+              assert len(nodes) == 3, nodes
+              assert all(n.get("sql_queries_during_test", 0) > 0 for n in nodes.values()), nodes
+              assert r["requests_ok"] > 0 and r["errors"] == 0, r
+              assert r["money_conserved"] is True and r["debits_equal_credits"] is True, r
+              print("LOAD VERIFIED", r["requests_total"], "requests;", r["throughput_rps"], "req/s;", nodes)
+          PY
+      - name: Stop a node and verify committed transfers
+        run: |
+          python person6/verify_failover.py --node roach3 --stop-node --evidence person6/ci-evidence/failover-merged.jsonl
+      - name: Capture evidence and logs
+        if: always()
+        run: |
+          mkdir -p person6/ci-evidence
+          docker compose ps -a > person6/ci-evidence/containers.txt || true
+          docker compose logs --tail 200 > person6/ci-evidence/cluster.log 2>&1 || true
+          for f in person6/ci-evidence/*.json; do
+            if test -f "$f"; then cat "$f"; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: person6-distribution-evidence
+          path: person6/ci-evidence/
+      - name: Remove disposable cluster
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.api.yml down -v

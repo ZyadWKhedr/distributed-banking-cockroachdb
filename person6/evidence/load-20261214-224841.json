@@ -1,0 +1,118 @@
+[
+  {
+    "config": {
+      "workers": 8,
+      "duration_s": 10.0,
+      "accounts": 50,
+      "mix_transfer_read_ledger": [
+        70,
+        20,
+        10
+      ]
+    },
+    "requests_total": 2255,
+    "requests_ok": 2255,
+    "business_rejections_422": 0,
+    "errors": 0,
+    "error_rate_percent": 0.0,
+    "status_codes": {
+      "200": 705,
+      "201": 1550
+    },
+    "throughput_rps": 225.0,
+    "peak_rps_in_one_second": 252,
+    "latency_all_ok": {
+      "count": 2255,
+      "mean_ms": 35.48,
+      "p50_ms": 35.14,
+      "p90_ms": 58.78,
+      "p95_ms": 68.94,
+      "p99_ms": 98.91,
+      "max_ms": 186.11
+    },
+    "latency_by_operation": {
+      "transfer": {
+        "count": 1550,
+        "mean_ms": 44.8,
+        "p50_ms": 41.07,
+        "p90_ms": 63.96,
+        "p95_ms": 73.68,
+        "p99_ms": 106.89,
+        "max_ms": 186.11
+      },
+      "read_account": {
+        "count": 466,
+        "mean_ms": 13.21,
+        "p50_ms": 11.13,
+        "p90_ms": 22.73,
+        "p95_ms": 28.71,
+        "p99_ms": 40.44,
+        "max_ms": 71.57
+      },
+      "ledger": {
+        "count": 239,
+        "mean_ms": 18.46,
+        "p50_ms": 15.76,
+        "p90_ms": 32.18,
+        "p95_ms": 41.49,
+        "p99_ms": 54.63,
+        "max_ms": 67.81
+      }
+    },
+    "transfer_retries": {
+      "requests_needing_retry": 0,
+      "retry_percent": 0.0,
+      "max_attempts": 1,
+      "attempt_histogram": {
+        "1": 1550
+      }
+    },
+    "node_utilisation": {
+      "gateway_node_samples": {
+        "1": 3,
+        "2": 4,
+        "3": 2
+      },
+      "crdb_nodes": {
+        "roach1": {
+          "sql_queries_during_test": 6140,
+          "open_sql_connections_at_end": 7,
+          "cpu_avg_percent": 37.2,
+          "cpu_max_percent": 48.8
+        },
+        "roach2": {
+          "sql_queries_during_test": 5057,
+          "open_sql_connections_at_end": 6,
+          "cpu_avg_percent": 23.7,
+          "cpu_max_percent": 23.7
+        },
+        "roach3": {
+          "sql_queries_during_test": 5731,
+          "open_sql_connections_at_end": 7,
+          "cpu_avg_percent": 19.9,
+          "cpu_max_percent": 19.9
+        }
+      },
+      "haproxy": {
+        "roach1": {
+          "new_sessions_during_test": 0,
+          "status": "UP"
+        },
+        "roach2": {
+          "new_sessions_during_test": 0,
+          "status": "UP"
+        },
+        "roach3": {
+          "new_sessions_during_test": 0,
+          "status": "UP"
+        }
+      }
+    },
+    "pool_peak": {
+      "pool_size_max": 20,
+      "requests_waiting_max": 0
+    },
+    "money_conserved": true,
+    "debits_equal_credits": true
+  }
+]

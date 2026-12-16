@@ -1,0 +1,11 @@
+HAProxy version 2.8.15-a9aef56 2025/04/22 - https://haproxy.org/
+Status: long-term supported branch - will stop receiving fixes around Q2 2028.
+Build Tag:        v23.1.30
+Build Time:       2024/12/09 17:37:15
+Distribution:     CCL
+Platform:         linux amd64 (x86_64-pc-linux-gnu)
+Go Version:       go1.19.13
+C Compiler:       gcc 6.5.0
+Build Commit ID:  2ee70ad63870ea3b44cb8593d0ac84d379547fc6
+Build Type:       release
+Enabled Assertions: false

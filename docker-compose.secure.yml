@@ -1,0 +1,42 @@
+# TLS between all nodes and clients, plus a required API key. Use together with the base files:
+#   export BANK_API_KEY=$(openssl rand -hex 24) CRDB_AUTH=--certs-dir=/certs
+#   docker compose -f docker-compose.yml -f docker-compose.api.yml -f docker-compose.secure.yml up -d --build
+
+x-certs: &certs
+  volumes: ["certs:/certs:ro"]
+  depends_on:
+    certs:
+      condition: service_completed_successfully
+
+services:
+  certs:
+    image: cockroachdb/cockroach:v23.1.30
+    restart: "no"
+    volumes: ["certs:/certs"]
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        [ -f /certs/ca.crt ] && exit 0
+        c=/cockroach/cockroach
+        $$c cert create-ca --certs-dir=/certs --ca-key=/certs/ca.key
+        $$c cert create-node roach1 roach2 roach3 haproxy localhost 127.0.0.1 --certs-dir=/certs --ca-key=/certs/ca.key
+        $$c cert create-client root --certs-dir=/certs --ca-key=/certs/ca.key
+  roach1: *certs
+  roach2: *certs
+  roach3: *certs
+  init:
+    volumes: ["certs:/certs:ro"]
+    environment:
+      CRDB_AUTH: --certs-dir=/certs
+  haproxy:
+    volumes:
+      - ./haproxy/haproxy.secure.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+  api:
+    volumes: ["certs:/certs:ro"]
+    environment:
+      DATABASE_URL: postgresql://root@haproxy:26257/banking_db?sslmode=verify-full&sslrootcert=/certs/ca.crt&sslcert=/certs/client.root.crt&sslkey=/certs/client.root.key
+      BANK_API_KEY: ${BANK_API_KEY:?set BANK_API_KEY first}
+
+volumes:
+  certs:

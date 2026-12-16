@@ -1,0 +1,14 @@
+[PASS] parallel_insertions (0.68s)
+       320 inserts, 320 unique ids, table grew by 320 (expected 320)
+[PASS] overdraft_race (0.28s)
+       status codes {422: 30, 201: 10}; src=0.00 dst=100.00; attempts {'1': 10, '?': 30}
+[PASS] opposite_transfers_deadlock (1.81s)
+       status codes {201: 100}; A=4800.00 (expected 4800.00), total=10000.00; attempts {'1': 91, '2': 9}
+[PASS] same_idempotency_key_race (0.09s)
+       status codes {201: 20}; distinct transfers 1; replays 19/19; src=75.00
+[PASS] same_key_different_body (0.05s)
+       first=201 second=409 src=90.00
+[PASS] many_to_many_conservation (3.53s)
+       status codes {201: 600}; sum=25000.00 (expected 25000); min=217.00; requests that needed a retry: 3; attempts {'1': 597, '2': 3}
+
+6/6 scenarios passed. Saved /workspace/scratch/ac8f97df82bd/project/person6/evidence/concurrency-20261214-224830.json

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/person6/Banking_Transfer_Interactive_Report" },
+    { "source": "/dashboard", "destination": "/app/dashboard" },
+    { "source": "/dashboard/", "destination": "/app/dashboard" }
+  ]
+}

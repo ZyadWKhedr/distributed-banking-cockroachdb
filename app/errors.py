@@ -43,6 +43,21 @@ class IdempotencyKeyBusy(ApiFault):
     error_code = "idempotency_key_in_progress"
 
 
+class IdempotencyKeyExpired(ApiFault):
+    http_status = 409
+    error_code = "idempotency_key_expired"
+
+
+class StateChangeRefused(ApiFault):
+    http_status = 409
+    error_code = "state_change_refused"
+
+
+class NotAuthenticated(ApiFault):
+    http_status = 401
+    error_code = "not_authenticated"
+
+
 class TransactionAbandoned(ApiFault):
     http_status = 503
     error_code = "transaction_retry_exhausted"

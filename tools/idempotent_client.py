@@ -7,11 +7,14 @@ other sends must come back as replays (Idempotent-Replayed: true).
     python tools/idempotent_client.py --api http://localhost:8000 --sends 5
 """
 import argparse
+import os
 import sys
 import time
 import uuid
 
 import httpx
+
+AUTH_HEADERS = {"X-API-Key": os.environ["BANK_API_KEY"]} if os.environ.get("BANK_API_KEY") else {}
 
 RETRYABLE_STATUS = {502, 503, 504}
 
@@ -37,7 +40,7 @@ def main() -> int:
     parser.add_argument("--sends", type=int, default=5)
     args = parser.parse_args()
 
-    with httpx.Client(base_url=args.api, timeout=15) as client:
+    with httpx.Client(base_url=args.api, headers=AUTH_HEADERS, timeout=15) as client:
         a = client.post("/accounts", json={"owner_name": "idem-A", "opening_balance": "100.00"}).json()
         b = client.post("/accounts", json={"owner_name": "idem-B", "opening_balance": "0.00"}).json()
         body = {"from_account_id": a["account_id"], "to_account_id": b["account_id"], "amount": "10.00"}

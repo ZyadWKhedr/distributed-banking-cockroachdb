@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributed Banking | Live Cluster</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7f9;--card:#fff;--ink:#0f2430;--soft:#5b6b78;--line:#dfe6eb;--accent:#0a7d6c;--accent-soft:#e2f3ee;--code:#f3f6f8;--up:#0f7a55;--up-bg:#e1f4ea;--down:#c0392b;--down-bg:#fbe6e3;--warn:#9a6400;--warn-bg:#fbf0d9;--shadow:0 1px 2px rgba(15,36,48,.05),0 6px 20px rgba(15,36,48,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b141c;--card:#111f2b;--ink:#e6eef3;--soft:#9fb1bf;--line:#223444;--accent:#4fd1b5;--accent-soft:#16352f;--code:#0e1a24;--up:#4fd1a0;--up-bg:#123329;--down:#ff8a7a;--down-bg:#3a1c1a;--warn:#f2bf55;--warn-bg:#33290f;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:24px clamp(14px,3vw,40px) 64px}
+header{background:radial-gradient(900px 400px at 90% -20%,rgba(79,209,181,.25),transparent 60%),linear-gradient(135deg,#0a3b35,#0d2c3c);color:#eaf6f3;border-radius:22px;padding:clamp(20px,3.5vw,40px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9fe8d6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:5px 11px;border-radius:999px}
+h1{margin:14px 0 6px;font-size:clamp(28px,3.6vw,44px);line-height:1.08;letter-spacing:-.035em;color:#fff}
+header p{margin:0;color:#c9e3dd;max-width:62ch}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;font-weight:800;border:0;background:#7ff0d3;color:#06302a;padding:10px 16px;border-radius:11px;cursor:pointer;min-height:44px}button:hover{background:#a5f5e1}
+label.switch{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px;color:#eaf6f3;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:11px;padding:9px 12px;min-height:44px;cursor:pointer}
+label.switch input{width:18px;height:18px;accent-color:#7ff0d3}
+#sample{display:inline-flex;align-items:center;gap:8px;font:600 13px "IBM Plex Mono",monospace;color:#d7ecE7;background:rgba(0,0,0,.18);border-radius:999px;padding:6px 12px}
+#sample::before{content:"";width:8px;height:8px;border-radius:50%;background:#7ff0d3;box-shadow:0 0 0 4px rgba(127,240,211,.2)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#error{margin:16px 0 0;color:var(--down);font-weight:700}#error:empty{display:none}
+#error:not(:empty){background:var(--down-bg);border-radius:12px;padding:12px 16px}
+.guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 4px}
+.guide div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);font-size:14px;color:var(--soft);line-height:1.45}
+.guide b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px;box-shadow:var(--shadow)}
+.ph{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}
+.ph span{font:700 12px "IBM Plex Mono",monospace;color:var(--accent);background:var(--accent-soft);border-radius:8px;padding:3px 8px}
+h2{font-size:20px;margin:0;letter-spacing:-.015em}
+.what{margin:4px 0 16px;color:var(--soft);font-size:14.5px;max-width:80ch}
+.muted{color:var(--soft);font-size:13.5px;line-height:1.45}
+.note{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.node{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--code)}
+.node h3{margin:0 0 10px;font:700 16px "IBM Plex Mono",monospace}
+.status{display:inline-block;font:700 13px "IBM Plex Mono",monospace;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.up{color:var(--up);background:var(--up-bg)}.down{color:var(--down);background:var(--down-bg)}.unknown{color:var(--warn);background:var(--warn-bg)}
+small{display:block;margin-top:4px;color:var(--soft);font-size:13.5px}
+#metrics>div{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--code)}
+.metric{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:560px}
+td,th{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+th{background:var(--code);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:800}
+tr:last-child td{border-bottom:0}td:first-child{font:600 13.5px "IBM Plex Mono",monospace}
+#history{font:13px/1.6 "IBM Plex Mono",monospace;white-space:pre-wrap;max-height:200px;overflow:auto;background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0}
+@media(max-width:900px){header{grid-template-columns:1fr}.toolbar{justify-content:flex-start}.guide{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media(max-width:520px){.guide{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main>
+<header><div><span class="eyebrow">Read-only monitoring</span><h1>Distributed Banking · Live Cluster</h1><p>CockroachDB, HAProxy and the money invariants of the banking API, sampled every five seconds. This page only reads; it never moves money or stops nodes.</p></div>
+<div class="toolbar"><span id="sample" role="status">Connecting...</span><label class="switch"><input type="checkbox" id="auto" checked> Auto-refresh (5 s)</label><button id="refresh">Refresh now</button></div></header>
+<p id="error" role="alert"></p>
+<div class="guide" aria-label="How to read this page">
+ <div><b>1 · Node health</b>Is each of the three nodes reachable through HAProxy?</div>
+ <div><b>2 · Application and pool</b>Which node answered, how many transfers exist, and how busy the connection pool is.</div>
+ <div><b>3 · Range placement</b>Where each table's data and leases live across the nodes.</div>
+ <div><b>4 · Ledger audit</b>Whether the money adds up, checked separately for each currency.</div></div>
+<section class="panel"><div class="ph"><span>01</span><h2>HAProxy backend health</h2></div><p class="what">One card per CockroachDB node. UP means HAProxy's health check passed and it will route new SQL connections there; sessions show the open and total connections it sent to that node.</p><div class="cards" id="nodes"></div><p class="muted note">HAProxy status is a readiness check, not a direct Raft quorum measurement. With one node DOWN, the other two still form a 2-of-3 majority and keep accepting writes.</p></section>
+<section class="panel"><div class="ph"><span>02</span><h2>Application and connection pool</h2></div><p class="what">The SQL gateway node is the node that served this sample's query. The pool figures come from the API's own connection pool: free connections, size, cumulative errors and lost connections, and requests waiting for a connection.</p><div class="cards" id="metrics"></div></section>
+<section class="panel"><div class="ph"><span>03</span><h2>Range placement</h2></div><p class="what">CockroachDB splits each table into ranges and keeps three replicas of every range. The leaseholder is the replica that serves reads and coordinates writes. A healthy cluster shows no ranges with fewer than three replicas and none missing a lease.</p><div class="scroll"><table><thead><tr><th>Table</th><th>Ranges</th><th>Replica placements by node</th><th>Leaseholders by node</th><th>Fewer than 3 replicas</th><th>Missing lease</th></tr></thead><tbody id="ranges"></tbody></table></div><p class="muted note">Table counts may include index ranges. Replica placement is not the same as lease placement or SQL traffic.</p></section>
+<section class="panel"><div class="ph"><span>04</span><h2>Ledger reconciliation by currency</h2></div><p class="what">For each currency: the total balance must equal the opening entries plus credits minus debits, and total debits must equal total credits. PASS means both checks hold; CHECK means at least one does not.</p><div class="scroll"><table><thead><tr><th>Currency</th><th>Accounts</th><th>Balance</th><th>Opening</th><th>Debits</th><th>Credits</th><th>Audit</th></tr></thead><tbody id="audit"></tbody></table></div><p class="muted note">The opening-balance reconciliation assumes accounts were created under the current schema and application.</p></section>
+<section class="panel"><div class="ph"><span>05</span><h2>Observed health transitions</h2></div><p class="what">Every change in a node's status seen while this page is open, newest first. Useful when demonstrating a node outage and recovery.</p><pre id="history" aria-live="polite">No changes observed yet.</pre><p class="muted note">Recorded in this browser session only. To demonstrate an outage, use the documented verifier on a disposable cluster; this page never stops nodes or creates transfers.</p></section>
+</main>
+</main><script>
+const el=id=>document.getElementById(id);let timer,busy=false,previous={},events=[];
+function node(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
+function rows(id,values){const b=el(id);b.replaceChildren();for(const vals of values){const r=node('tr','');for(const v of vals)r.append(node('td',String(v)));b.append(r);}}
+function metric(label,value){const div=node('div','');div.append(node('div',String(value??'Unavailable'),'metric'),node('div',label,'muted'));return div;}
+const counts=o=>Object.entries(o||{}).map(([k,v])=>'N'+k+': '+v).join(' / ')||'None';
+function render(d){
+el('sample').textContent='Sample: '+new Date(d.sampled_at).toLocaleTimeString();el('error').textContent=Object.values(d.errors||{}).join(' | ');
+el('nodes').replaceChildren();for(const n of d.nodes||[]){const card=node('div','','node'),status=n.status||'UNKNOWN';card.append(node('h3',n.name),node('div',status,'status '+(status.startsWith('UP')?'up':status.startsWith('DOWN')?'down':'unknown')),node('small','Current SQL sessions: '+(n.sessions??'Unknown')),node('small','Total SQL sessions: '+(n.total_sessions??'Unknown')));el('nodes').append(card);if(previous[n.name]!==status){events.unshift(new Date(d.sampled_at).toLocaleTimeString()+' '+n.name+' '+(previous[n.name]||'initial')+' -> '+status);previous[n.name]=status;}}
+if(!d.nodes)el('nodes').append(node('p','Backend status unavailable.'));
+el('history').textContent=events.slice(0,40).join('\n')||'No changes observed yet.';
+const db=d.database,p=d.pool||{};el('metrics').replaceChildren(metric('SQL gateway node',db?.gateway_node),metric('Committed transfer records',db?.transfers),metric('Pool available / size',p.pool_size==null?'Unavailable':p.pool_available+' / '+p.pool_size),metric('Connection errors (cumulative)',p.connections_errors),metric('Lost connections (cumulative)',p.connections_lost),metric('Requests waiting',p.requests_waiting));
+rows('ranges',db?Object.entries(db.tables).map(([k,v])=>[k,v.ranges,counts(v.replicas_by_node),counts(v.leaseholders_by_node),v.under_replicated,v.missing_leaseholders]):[['Unavailable','-','-','-','-','-']]);
+rows('audit',db?(db.currencies.length?db.currencies.map(v=>[v.currency,v.accounts,v.balance,v.opening,v.debits,v.credits,v.transfer_ledger_balanced&&v.opening_reconciled?'PASS':'CHECK']):[['No accounts','-','-','-','-','-','-']]):[['Unavailable','-','-','-','-','-','-']]);}
+async function refresh(){if(busy)return;busy=true;try{const r=await fetch('/dashboard/snapshot',{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('HTTP '+r.status);render(await r.json());}catch(e){el('sample').textContent='No current sample';el('error').textContent='Live data unavailable: '+e.message;el('nodes').replaceChildren(node('p','Unavailable'));el('metrics').replaceChildren();rows('ranges',[]);rows('audit',[]);}finally{busy=false;}}
+function schedule(){clearInterval(timer);if(el('auto').checked)timer=setInterval(refresh,5000);}
+el('refresh').onclick=refresh;el('auto').onchange=schedule;refresh();schedule();
+</script></body></html>

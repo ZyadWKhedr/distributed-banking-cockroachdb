@@ -25,9 +25,9 @@
 See `docs/erd.md` for the full diagram. The schema uses four tables:
 
 - **`accounts`**: Stores current account state and balance (`account_id` PK).
-- **`idempotency_keys`**: Tracks incoming request keys, payload hash (`request_hash`), execution state (`IN_PROGRESS`, `COMPLETED`, `FAILED`), HTTP/status metadata, and cached response (`response_body`).
+- **`idempotency_keys`**: Tracks incoming request keys, payload hash (`request_hash`), execution state (`IN_PROGRESS`, `COMPLETED`), HTTP/status metadata, and cached response (`response_body`).
 - **`transfers`**: Represents each logical transfer (`transfer_id` PK, `idempotency_key` UNIQUE FK) between `from_account_id` and `to_account_id`.
-- **`ledger_entries`**: Append-only log (`entry_id` PK) of `DEBIT` and `CREDIT` postings per transfer and account.
+- **`ledger_entries`**: Append-only log (`entry_id` PK) of `DEBIT` and `CREDIT` postings per transfer and account, plus one `OPENING` entry for an account opened with money.
 
 ---
 

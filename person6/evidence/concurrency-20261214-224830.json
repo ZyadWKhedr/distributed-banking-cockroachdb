@@ -1,0 +1,44 @@
+[
+  {
+    "passed": true,
+    "detail": "320 inserts, 320 unique ids, table grew by 320 (expected 320)",
+    "name": "parallel_insertions",
+    "seconds": 0.68,
+    "invariant": "Invariant: every concurrent INSERT succeeds, ids are unique, nothing is lost."
+  },
+  {
+    "passed": true,
+    "detail": "status codes {422: 30, 201: 10}; src=0.00 dst=100.00; attempts {'1': 10, '?': 30}",
+    "name": "overdraft_race",
+    "seconds": 0.28,
+    "invariant": "Invariant: balance 100.00, 40 concurrent debits of 10.00 -> exactly 10 succeed, balance ends at 0.00."
+  },
+  {
+    "passed": true,
+    "detail": "status codes {201: 100}; A=4800.00 (expected 4800.00), total=10000.00; attempts {'1': 91, '2': 9}",
+    "name": "opposite_transfers_deadlock",
+    "seconds": 1.81,
+    "invariant": "Invariant: A->B and B->A at the same time never deadlock or lose money."
+  },
+  {
+    "passed": true,
+    "detail": "status codes {201: 20}; distinct transfers 1; replays 19/19; src=75.00",
+    "name": "same_idempotency_key_race",
+    "seconds": 0.09,
+    "invariant": "Invariant: the same Idempotency-Key sent N times at once creates exactly ONE transfer."
+  },
+  {
+    "passed": true,
+    "detail": "first=201 second=409 src=90.00",
+    "name": "same_key_different_body",
+    "seconds": 0.05,
+    "invariant": "Invariant: reusing a key with a different request is rejected with 409 and moves no money."
+  },
+  {
+    "passed": true,
+    "detail": "status codes {201: 600}; sum=25000.00 (expected 25000); min=217.00; requests that needed a retry: 3; attempts {'1': 597, '2': 3}",
+    "name": "many_to_many_conservation",
+    "seconds": 3.53,
+    "invariant": "Invariant: random transfers across many accounts conserve money, balances stay >= 0, debits == credits."
+  }
+]

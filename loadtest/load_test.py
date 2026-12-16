@@ -30,6 +30,7 @@ from common import (
     latency_summary,
     make_account,
     new_client,
+    AUTH_HEADERS,
     scrape_crdb,
     scrape_haproxy,
     status_breakdown,
@@ -55,7 +56,7 @@ class Monitor(threading.Thread):
         self.node_down_seen: set[str] = set()
 
     def run(self) -> None:
-        client = httpx.Client(base_url=self.api, timeout=5)
+        client = httpx.Client(base_url=self.api, headers=AUTH_HEADERS, timeout=5)
         while not self.stop_event.is_set():
             try:
                 self.gateway_hits[str(client.get("/health").json()["gateway_node"])] += 1

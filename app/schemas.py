@@ -11,7 +11,7 @@ StoredMoney = Annotated[Decimal, Field(max_digits=18, decimal_places=2)]
 OpeningMoney = Annotated[Decimal, Field(ge=0, max_digits=18, decimal_places=2)]
 MovingMoney = Annotated[Decimal, Field(gt=0, max_digits=18, decimal_places=2)]
 AccountState = Literal["ACTIVE", "FROZEN", "CLOSED"]
-EntrySide = Literal["DEBIT", "CREDIT"]
+EntrySide = Literal["DEBIT", "CREDIT", "OPENING"]
 
 
 class StrictPayload(BaseModel):
@@ -53,7 +53,7 @@ class AccountView(BaseModel):
 
 class LedgerLine(BaseModel):
     entry_id: UUID
-    transfer_id: UUID
+    transfer_id: UUID | None
     account_id: UUID
     entry_type: EntrySide
     amount: StoredMoney
@@ -94,3 +94,4 @@ class BookTotals(BaseModel):
     transfer_count: int
     total_debits: Decimal
     total_credits: Decimal
+    total_opening: Decimal

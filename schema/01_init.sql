@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS accounts (
 
     CONSTRAINT chk_accounts_balance_non_negative CHECK (balance >= 0.00),
     CONSTRAINT chk_accounts_status_valid CHECK (status IN ('ACTIVE', 'FROZEN', 'CLOSED')),
+    CONSTRAINT chk_accounts_closed_is_empty CHECK (status <> 'CLOSED' OR balance = 0.00),
     CONSTRAINT chk_accounts_currency_len CHECK (char_length(currency) = 3)
 );
 
@@ -27,7 +28,7 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
     expires_at      TIMESTAMPTZ     NOT NULL DEFAULT (now() + INTERVAL '24 hours'),
 
     CONSTRAINT chk_idempotency_status_valid CHECK (
-        status IN ('IN_PROGRESS', 'COMPLETED', 'FAILED')
+        status IN ('IN_PROGRESS', 'COMPLETED')
     )
 );
 
@@ -56,7 +57,7 @@ CREATE TABLE IF NOT EXISTS transfers (
 
 CREATE TABLE IF NOT EXISTS ledger_entries (
     entry_id        UUID            PRIMARY KEY DEFAULT gen_random_uuid(),
-    transfer_id     UUID            NOT NULL,
+    transfer_id     UUID            NULL,
     account_id      UUID            NOT NULL,
     entry_type      STRING(8)       NOT NULL,
     amount          DECIMAL(18, 2)  NOT NULL,
@@ -67,7 +68,8 @@ CREATE TABLE IF NOT EXISTS ledger_entries (
         FOREIGN KEY (transfer_id) REFERENCES transfers (transfer_id),
     CONSTRAINT fk_ledger_account
         FOREIGN KEY (account_id) REFERENCES accounts (account_id),
-    CONSTRAINT chk_ledger_entry_type CHECK (entry_type IN ('DEBIT', 'CREDIT')),
+    CONSTRAINT chk_ledger_entry_type CHECK (entry_type IN ('DEBIT', 'CREDIT', 'OPENING')),
+    CONSTRAINT chk_ledger_opening_has_no_transfer CHECK ((entry_type = 'OPENING') = (transfer_id IS NULL)),
     CONSTRAINT chk_ledger_amount_positive CHECK (amount > 0.00),
     CONSTRAINT chk_ledger_balance_after_non_negative CHECK (balance_after >= 0.00)
 );

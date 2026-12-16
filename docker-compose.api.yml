@@ -13,7 +13,9 @@ services:
       POOL_MIN_SIZE: "2"
       POOL_MAX_SIZE: "20"
       TX_MAX_ATTEMPTS: "8"
+      DASHBOARD_HAPROXY_STATS: "http://haproxy:8404/;csv"
+      BANK_API_KEY: ${BANK_API_KEY:-}
       # If HAProxy itself is unreachable, libpq tries these nodes directly (in order).
       DATABASE_FALLBACK_HOSTS: "roach1:26257,roach2:26257,roach3:26257"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"

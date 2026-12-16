@@ -3,10 +3,12 @@ from decimal import Decimal
 from typing import Any
 from uuid import uuid4
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.settings import load_knobs
 
 
 @pytest.fixture(scope="module")
@@ -184,3 +186,43 @@ def test_audit_totals_balance_the_books(client: TestClient) -> None:
     totals = client.get("/audit/totals").json()
     assert money(totals["total_debits"]) == money(totals["total_credits"])
     assert totals["account_count"] >= 1
+
+
+def test_opening_balance_is_written_to_the_ledger(client: TestClient) -> None:
+    account = open_account(client, "40.00")["account_id"]
+    ledger = client.get(f"/accounts/{account}/ledger").json()
+    assert [(row["entry_type"], row["transfer_id"]) for row in ledger] == [("OPENING", None)]
+    totals = client.get("/audit/totals").json()
+    assert money(totals["total_balance"]) == (
+        money(totals["total_opening"]) + money(totals["total_credits"]) - money(totals["total_debits"])
+    )
+
+
+def test_closed_account_rules(client: TestClient) -> None:
+    funded = open_account(client, "5.00")["account_id"]
+    refused = client.patch(f"/accounts/{funded}", json={"status": "CLOSED"})
+    assert refused.status_code == 409 and refused.json()["error"] == "state_change_refused"
+    empty = open_account(client, "0.00")["account_id"]
+    assert client.patch(f"/accounts/{empty}", json={"status": "CLOSED"}).status_code == 200
+    assert client.patch(f"/accounts/{empty}", json={"status": "ACTIVE"}).status_code == 409
+
+
+def test_expired_key_is_refused_and_moves_nothing(client: TestClient) -> None:
+    payer = open_account(client, "20.00")["account_id"]
+    payee = open_account(client, "0.00")["account_id"]
+    key = str(uuid4())
+    body = {"from_account_id": payer, "to_account_id": payee, "amount": "5.00"}
+    assert client.post("/transfers", json=body, headers={"Idempotency-Key": key}).status_code == 201
+    with psycopg.connect(load_knobs().database_url) as link:
+        link.execute("UPDATE idempotency_keys SET expires_at = now() WHERE idempotency_key = %s", (key,))
+    again = client.post("/transfers", json=body, headers={"Idempotency-Key": key})
+    assert again.status_code == 409 and again.json()["error"] == "idempotency_key_expired"
+    assert money(client.get(f"/accounts/{payer}").json()["balance"]) == Decimal("15.00")
+
+
+def test_api_key_is_enforced_when_configured(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BANK_API_KEY", "s3cret")
+    assert client.get("/accounts").status_code == 401
+    assert client.get("/accounts", headers={"X-API-Key": "wrong"}).status_code == 401
+    assert client.get("/accounts", headers={"X-API-Key": "s3cret"}).status_code == 200
+    assert client.get("/health").status_code == 200

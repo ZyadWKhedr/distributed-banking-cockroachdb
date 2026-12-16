@@ -15,6 +15,7 @@ from .errors import (
     CurrencyClash,
     FundsShortfall,
     IdempotencyKeyBusy,
+    IdempotencyKeyExpired,
     IdempotencyKeyReused,
     TransferMissing,
 )
@@ -49,7 +50,7 @@ def _replay_if_known(
     live_link: Connection[Any], idempotency_key: UUID, fingerprint: str
 ) -> TransferVerdict | None:
     remembered = live_link.execute(
-        "SELECT request_hash, status, response_code, response_body "
+        "SELECT request_hash, status, response_code, response_body, expires_at <= now() AS expired "
         "FROM idempotency_keys WHERE idempotency_key = %s",
         (idempotency_key,),
     ).fetchone()
@@ -58,6 +59,11 @@ def _replay_if_known(
     if remembered["request_hash"] != fingerprint:
         raise IdempotencyKeyReused(
             f"Idempotency key {idempotency_key} was already used for a different transfer request"
+        )
+    if remembered["expired"]:
+        # An old key is refused, never executed again: running it could move the money twice.
+        raise IdempotencyKeyExpired(
+            f"Idempotency key {idempotency_key} has expired; check the transfer history before retrying"
         )
     if remembered["status"] != "COMPLETED" or remembered["response_body"] is None:
         raise IdempotencyKeyBusy(

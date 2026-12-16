@@ -145,7 +145,7 @@ def test_rejected_transfer_rolls_back_everything(gateway: TransactionGateway, sc
     assert balance_of(gateway, payee) == Decimal("0.00")
     assert rows_for(gateway, "SELECT 1 FROM idempotency_keys WHERE idempotency_key = %s", (rejected_key,)) == []
     assert rows_for(gateway, "SELECT 1 FROM transfers WHERE from_account_id = %s", (payer,)) == []
-    assert rows_for(gateway, "SELECT 1 FROM ledger_entries WHERE account_id = %s", (payer,)) == []
+    assert rows_for(gateway, "SELECT 1 FROM ledger_entries WHERE account_id = %s AND entry_type <> 'OPENING'", (payer,)) == []
 
 
 def test_failure_after_partial_writes_rolls_back_atomically(gateway: TransactionGateway) -> None:

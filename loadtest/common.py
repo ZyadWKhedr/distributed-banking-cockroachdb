@@ -2,6 +2,7 @@
 import csv
 import io
 import math
+import os
 import re
 import statistics
 import threading
@@ -20,8 +21,11 @@ DEFAULT_HAPROXY_STATS = "http://localhost:8404"
 CRDB_METRICS = ("sql_query_count", "sql_conns", "sys_cpu_combined_percent_normalized", "sql_txn_contended_count")
 
 
+AUTH_HEADERS = {"X-API-Key": os.environ["BANK_API_KEY"]} if os.environ.get("BANK_API_KEY") else {}
+
+
 def new_client(api: str, timeout: float = 30.0) -> httpx.Client:
-    return httpx.Client(base_url=api, timeout=timeout, limits=httpx.Limits(max_connections=4, max_keepalive_connections=4))
+    return httpx.Client(base_url=api, headers=AUTH_HEADERS, timeout=timeout, limits=httpx.Limits(max_connections=4, max_keepalive_connections=4))
 
 
 _local = threading.local()

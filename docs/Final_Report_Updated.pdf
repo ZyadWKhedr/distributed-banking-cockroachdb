@@ -1,0 +1,278 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 7 /Kids [6 0 R 8 0 R 10 0 R 12 0 R 14 0 R 16 0 R 18 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 2290 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (Distributed Banking Transfer System) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (Technical project report | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Faculty of Computers and Data Sciences) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (Alexandria University | Distributed Database Systems | 15 December 2026) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 665 Tm (Abstract) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 647 Tm (This project implements a banking transfer service on three CockroachDB v23.1.30 nodes.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 633 Tm (FastAPI, Psycopg and HAProxy provide serializable transfers, request idempotency, connection) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 619 Tm (recovery and a double-entry transfer ledger. Integration work adds an outage verifier, range) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 605 Tm (inspection, an isolated UUID range-splitting benchmark, automated verification and a read-only) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 591 Tm (cluster dashboard.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 564 Tm (Scope) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 546 Tm (All six project roles, database architecture, transaction execution, reliability, concurrency,) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 532 Tm (distribution and reproducibility. Historical measurements are separated from results obtained) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 518 Tm (on the integrated revision.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 491 Tm (Revision) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 473 Tm (person6-submission. The reliability fixes and Person 6 work are integrated. The dashboard is a) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 459 Tm (subsequent addition; consult the latest CI run for its verification status.) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (1) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 2780 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (1. Architecture and data model) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (CockroachDB v23.1.30 | HAProxy 2.8 | FastAPI) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Request path) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (Client -> FastAPI :8000 -> Psycopg pool -> HAProxy :26257 -> roach1 / roach2 / roach3. HAProxy) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 678 Tm (checks backend readiness; direct fallback hosts can be configured. Raft replicates ranges. A) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 664 Tm (fully replicated three-replica range needs two replicas for a majority.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 637 Tm (Relational schema) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 619 Tm (accounts: UUID primary key, currency, balance and state; nonnegative balance and closed) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 605 Tm (accounts must be empty.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 591 Tm (idempotency_keys: unique request key, request fingerprint, status, stored receipt and expiry.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 577 Tm (transfers: unique request key; source/destination foreign keys, positive amount and distinct) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 563 Tm (accounts.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 549 Tm (ledger_entries: OPENING entries explain funded accounts; DEBIT and CREDIT record transfer) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 535 Tm (movements. Indexes support history lookups.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 508 Tm (Distribution and storage) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 490 Tm (Random UUIDs avoid monotonically increasing keys but do not guarantee balanced ranges or) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 476 Tm (leases. Inspect placement directly. Default Compose stores are in memory; total shutdown loses) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 462 Tm (data. Optional disk storage and TLS are documented.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 435 Tm (Invariants) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 417 Tm (Atomic transfers, nonnegative balances, no duplicate charge on same-key replay and equal) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 403 Tm (transfer debits and credits. Opening amounts are accounted for separately.) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (2) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 2996 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (2. Team responsibilities) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (Implementation and deliverables) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Person 1 - Database design) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (Schema, constraints, indexes, ERD and UUID key design. schema/01_init.sql; docs/erd.md.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 665 Tm (Person 2 - Cluster and infrastructure) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 647 Tm (Three-node Compose cluster, initialization, replication settings, HAProxy readiness checks and) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 633 Tm (verification scripts. docker-compose.yml; haproxy/; scripts/.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 606 Tm (Person 3 - Backend) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 588 Tm (FastAPI REST endpoints, transfer validation, transactional updates and ledger entries.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 574 Tm (app/main.py; app/transfers.py; app/accounts.py.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 547 Tm (Person 4 - Reliability) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 529 Tm (Pool recovery, fallback hosts, retry behavior and idempotent client/recovery tools.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 515 Tm (app/database.py; app/retry.py; tools/.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 488 Tm (Person 5 - Concurrency and load) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 470 Tm (Race scenarios, worker sweeps, throughput, latency and per-node activity. loadtest/.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 443 Tm (Person 6 - System integration and distribution validation) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 425 Tm (Integrate the project components and reliability improvements; implement targeted outage) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 411 Tm (verifier, range inspection and isolated benchmark; add helper tests, three-node CI, evidence,) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 397 Tm (dashboard and interactive walkthrough. person6/; app/dashboard.py; app/dashboard.html.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 370 Tm (Integrated improvements) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 352 Tm (Opening ledger entries, closure rules, expiry handling, optional API key/TLS, optional) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 338 Tm (persistence and a leaseholder-failure script. These are integrated project changes, not) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 324 Tm (individually attributed to one role.) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (3) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 2981 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (3. Transactions and fault tolerance) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (Atomic operations and recovery) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Transfer lifecycle) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (1. Validate the body and Idempotency-Key; calculate canonical request fingerprint.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 678 Tm (2. Return a stored receipt for an identical completed request; reject conflicting reuse.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 664 Tm (3. Lock both account rows in UUID order; validate status, currency and available funds.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 650 Tm (4. Record transfer and key, update both balances, insert debit and credit and save response) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 636 Tm (within one transaction.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 622 Tm (5. Commit before returning HTTP 201. Retrying an uncertain logical transfer uses the original) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 608 Tm (key.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 581 Tm (Failure handling) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 563 Tm (SQLSTATE 40001 may require restarting the complete serializable transaction. Bounded backoff) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 549 Tm (and retry rules depend on replay safety. Ordered locks reduce deadlock risk. HAProxy readiness) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 535 Tm (checks and pool recovery handle unavailable connections.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 508 Tm (Targeted outage verifier) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 490 Tm (Create two accounts funded with USD 100 each. Send a baseline USD 1.25 transfer, overlap) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 476 Tm (shutdown with a second transfer, confirm the target stopped, and send and replay a third.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 462 Tm (Check the receipts, history, transfer ledger and balances while the target is still stopped.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 435 Tm (Verified outcome in Docker CI 49488022236) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 417 Tm (roach3 stopped; three unique transfers and six transfer ledger entries. Final balances USD) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 403 Tm (96.25 and 103.75; combined USD 200.00. Replay returned the identical receipt, without an) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 389 Tm (additional debit. Opening entries are separate.) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Length 2621 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (4. Verification and measured results) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (Historical results and integrated verification) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Original team measurements) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (200-account worker sweep peaked at 86 req/s with eight workers: p95 183.22 ms, p99 259.86 ms,) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 678 Tm (zero errors. Historical results predate the integrated reliability changes.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 651 Tm (14 December: supplementary local run) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 633 Tm (65 tests and six concurrency scenarios passed. Eight-worker HTTP test: 2,255 requests, 225) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 619 Tm (req/s, p95 68.94 ms, p99 98.91 ms, zero errors. SQL statements on roach1/2/3: 6,140 / 5,057 /) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 605 Tm (5,731. Local processes rather than Docker were used.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 578 Tm (Concurrency cases) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 560 Tm (320 unique parallel inserts; overdraft race 10 accepted/30 rejected with zero remaining source) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 546 Tm (balance; 100 opposite transfers conserving USD 10,000; same-key race 1 transfer and 19) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 532 Tm (replays; changed body rejected \(409\); 600 many-to-many transfers conserving USD 25,000.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 505 Tm (15 December: integrated Docker CI) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 487 Tm (69 application tests passed \(one warning\); three helper tests passed; all six concurrency) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 473 Tm (scenarios passed; node-outage/replay audit passed. Earlier CI failed at the script import;) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 459 Tm (corrected invocation passed all stages.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 432 Tm (Evidence) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 414 Tm (https://github.com/LaraaMohamed/distributed-banking-cockroachdb/actions/runs/49488022236) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (5) Tj ET
+endstream
+endobj
+14 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 13 0 R >>
+endobj
+15 0 obj
+<< /Length 2749 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (5. Range distribution experiment) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (Controlled UUID insert workload) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Method) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (Inspect banking tables via SHOW RANGES, then create a unique isolated test database. Compare) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 678 Tm (default splitting with seven manual UUID boundaries plus SCATTER, with identical keys, payload) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 664 Tm (and eight workers. Alternate execution order by seed. Banking tables are unchanged.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 637 Tm (Initial Docker CI \(inserts per second\)) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 619 Tm (Seed 2026: baseline 2,899.92; split 3,229.56 \(+11.37%\). p95 3.732 vs 3.835 ms.) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 605 Tm (Seed 2027: baseline 3,320.04; split 2,743.00 \(-17.38%\). p95 3.707 vs 3.992 ms.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 578 Tm (Observed placement) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 560 Tm (One versus eight ranges, each with three replicas; all 8,000 inserts acknowledged and stored,) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 546 Tm (zero errors and retries in initial CI. Initial banking table range counts 2, 2, 3 and 3) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 532 Tm (include index ranges and may overlap. All eight leases were on one node in the first split) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 518 Tm (trial.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 491 Tm (Integrated CI repeat) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 473 Tm (Seed 2026: 3,464.66 vs 3,493.93 \(+0.84%\). Seed 2027: 3,447.67 vs 3,102.05 \(-10.02%\). Another) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 459 Tm (8,000 inserts verified.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 432 Tm (Interpretation) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 414 Tm (SCATTER is best effort. The synthetic workload shows mixed throughput effects; it does not) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 400 Tm (establish a universal speedup or predict full banking throughput. SQL gateway activity is) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 386 Tm (distinct from lease placement.) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (6) Tj ET
+endstream
+endobj
+16 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 15 0 R >>
+endobj
+17 0 obj
+<< /Length 3087 >>
+stream
+0.12 0.21 0.29 rg 0 800 595 42 re f
+1 1 1 rg BT /F2 10 Tf 1 0 0 1 42 815 Tm (ALEXANDRIA UNIVERSITY  /  DISTRIBUTED DATABASE SYSTEMS) Tj ET
+0.12 0.16 0.20 rg BT /F2 23 Tf 1 0 0 1 42 765 Tm (6. Reproduction and submission) Tj ET
+0.30 0.37 0.42 rg BT /F1 11 Tf 1 0 0 1 42 740 Tm (Commands, evidence and limitations) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 710 Tm (Start the local cluster and API) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 692 Tm (bash scripts/start-cluster.sh) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 678 Tm (bash scripts/verify-cluster.sh) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 664 Tm (docker compose -f docker-compose.yml -f docker-compose.api.yml up -d --build api) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 650 Tm (python -m pip install -r requirements-dev.txt) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 623 Tm (Verify on a disposable cluster) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 605 Tm (python -m pytest -q) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 591 Tm (python loadtest/concurrency_tests.py) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 577 Tm (python person6/distribution_lab.py --benchmark --cleanup --rows 2000 --workers 8 --seed 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 563 Tm (--evidence layout.json) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 549 Tm (python person6/verify_failover.py --node roach3 --stop-node --evidence outage.jsonl) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 522 Tm (Dashboard and walkthrough) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 504 Tm (http://localhost:8000/dashboard: read-only HAProxy, SQL gateway, pool, range placement and) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 490 Tm (ledger reconciliation; use the local configuration with API key unset. Download) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 476 Tm (person6/Banking_Transfer_Interactive_Report.html for the offline walkthrough. Latest dashboard) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 462 Tm (and browser verification is recorded in CI run 49488873582.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 435 Tm (Repository evidence) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 417 Tm (person6/evidence/; person6/DISTRIBUTION_LAB.md; person6/Submission_Checklist.md;) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 403 Tm (docs/security.md. Integrated CI 49488022236; dashboard/browser CI 49488873582.) Tj ET
+0.12 0.16 0.20 rg BT /F2 13 Tf 1 0 0 1 42 376 Tm (Limitations) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 358 Tm (A single-host Docker cluster is not a multi-machine deployment. In-memory stores lose data on) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 344 Tm (full shutdown. Short experiments do not establish production capacity. Do not expose the) Tj ET
+0.12 0.16 0.20 rg BT /F1 10 Tf 1 0 0 1 42 330 Tm (insecure demo publicly.) Tj ET
+0.78 0.82 0.85 RG 42 49 m 553 49 l S
+0.30 0.37 0.42 rg BT /F1 9 Tf 1 0 0 1 42 32 Tm (Distributed Banking Transfer System | Fall 2026) Tj ET
+0.12 0.16 0.20 rg BT /F1 9 Tf 1 0 0 1 540 32 Tm (7) Tj ET
+endstream
+endobj
+18 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 17 0 R >>
+endobj
+xref
+0 19
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000156 00000 n 
+0000000226 00000 n 
+0000000301 00000 n 
+0000002642 00000 n 
+0000002778 00000 n 
+0000005609 00000 n 
+0000005745 00000 n 
+0000008792 00000 n 
+0000008929 00000 n 
+0000011962 00000 n 
+0000012100 00000 n 
+0000014773 00000 n 
+0000014911 00000 n 
+0000017712 00000 n 
+0000017850 00000 n 
+0000020989 00000 n 
+trailer
+<< /Size 19 /Root 1 0 R >>
+startxref
+21127
+%%EOF
